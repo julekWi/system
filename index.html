@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>404 Not Found</title>
+    <style>
+        body { font-family: 'Courier New', monospace; margin: 40px; color: #333; background-color: #fff; overflow: hidden; height: 100vh; width: 100vw; }
+        #secret-zone, #riddle-container { display: none; margin-top: 20px; padding: 20px; border: 1px solid #333; background: #000; color: #0f0; }
+        input { background: transparent; color: #0f0; border: none; border-bottom: 1px solid #0f0; padding: 5px; width: 60%; outline: none; }
+        button { background: #0f0; color: #000; border: none; padding: 5px 10px; cursor: pointer; font-weight: bold; }
+        .broken-screen { background: #f4f4f4; color: #cc0000; height: 100vh; width: 100vw; position: fixed; top: 0; left: 0; z-index: 9999; display: none; padding: 20px; font-size: 12px; }
+        
+        .bonzi-window { 
+            position: absolute; width: 200px; height: 220px; 
+            background: #c0c0c0; border: 2px solid #fff; border-right: 2px solid #808080; border-bottom: 2px solid #808080;
+            z-index: 10000; box-shadow: 10px 10px 20px rgba(0,0,0,0.3);
+        }
+        .window-header { background: #000080; color: white; padding: 3px; font-weight: bold; font-size: 11px; display: flex; justify-content: space-between; user-select: none; }
+        .bonzi-img { width: 100%; height: auto; pointer-events: none; }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="broken-screen" class="broken-screen">
+    <p><b>Fatal error</b>: Uncaught Error: Database connection timeout in /public_html/sys/db.php:88</p>
+    <p>Stack trace: #0 /index.php(5): init_connection()</p>
+    <p>Manual reboot required.</p>
+</div>
+
+<div id="main-content">
+    <h1>404 - File or directory not found.</h1>
+    <p>The resource is temporarily <span id="trigger" style="cursor: default;">unavailable</span>.</p>
+    <hr>
+    <p><i>Server: GPC_Internal_Host_774</i></p>
+</div>
+
+<div id="secret-zone">
+    <p style="margin: 5px 0; font-size: 11px; color: #0a0;">DB_RECON_REQD:</p>
+    <input type="text" id="passcode" spellcheck="false" autocomplete="off">
+    <br>
+    <button id="submit-btn">PROCEED</button>
+</div>
+
+<div id="riddle-container">
+    <h2 id="riddle-title">LAYER 1</h2>
+    <p id="riddle-text"></p>
+    <input type="text" id="riddle-answer" spellcheck="false" autocomplete="off">
+    <button onclick="checkRiddle()">SUBMIT</button>
+</div>
+
+<script>
+    const vault = [
+        { q: "I have keys but no locks. I have a space but no room.", a: "Z3l1aGc=" },
+        { q: "The more of me there is, the less you see.", a: "eW91ciBtb20=" },
+        { q: "Two blades that never fight, cutting paper with all my might.", a: "Y2xvd24=" },
+        { q: "What has 4 wheels and flies?", a: "Ym9pbmc=" },
+        { q: "I have cities but no houses, mountains but no trees.", a: "a2FwaTMy" }
+    ];
+
+    let current = 0;
+    let clicks = 0;
+    let bonziCount = 0;
+
+    document.getElementById('trigger').addEventListener('click', () => {
+        clicks++;
+        if (clicks === 3) document.getElementById('secret-zone').style.display = 'block';
+    });
+
+    document.getElementById('submit-btn').addEventListener('mousedown', (e) => {
+        const val = document.getElementById('passcode').value.toLowerCase().trim();
+        if (val === 'i am steve' && e.button === 1) {
+            document.getElementById('main-content').style.display = 'none';
+            document.getElementById('secret-zone').style.display = 'none';
+            document.getElementById('riddle-container').style.display = 'block';
+            nextLayer();
+        } else {
+            document.getElementById('broken-screen').style.display = 'block';
+        }
+    });
+
+    function nextLayer() {
+        if (current < vault.length) {
+            document.getElementById('riddle-title').innerText = "LAYER " + (current + 1);
+            document.getElementById('riddle-text').innerText = vault[current].q;
+            document.getElementById('riddle-answer').value = "";
+        } else {
+            document.getElementById('riddle-container').style.display = 'none';
+            document.body.style.backgroundColor = "#008080";
+            spawnBonzi();
+        }
+    }
+
+    function spawnBonzi() {
+        bonziCount++;
+        const newWin = document.createElement('div');
+        newWin.className = 'bonzi-window';
+        newWin.innerHTML = `
+            <div class="window-header"><span>BonziBuddy.exe</span><span class="close-btn" style="cursor:pointer;">[X]</span></div>
+            <div style="padding: 10px; text-align: center; background: #fff;">
+                <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExM3Z0bjZpZndkZzhvbm81dDN2YXU3ZDJ4eWxlZ3pxbm5iZ3BqZ3E3ZCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/u67YcOf5tT80YVxl3j/giphy.gif" class="bonzi-img">
+                <p style="font-size: 10px; color: #000;">"Expand your mind!"</p>
+            </div>
+        `;
+        document.body.appendChild(newWin);
+
+        let x = Math.random() * (window.innerWidth - 200);
+        let y = Math.random() * (window.innerHeight - 220);
+        let dx = (Math.random() - 0.5) * 8;
+        let dy = (Math.random() - 0.5) * 8;
+
+        // Duplicate logic: Clicking [X] spawns TWO more
+        newWin.querySelector('.close-btn').onclick = () => {
+            spawnBonzi();
+            spawnBonzi();
+        };
+
+        function bounce() {
+            if (x + 200 >= window.innerWidth || x <= 0) dx = -dx;
+            if (y + 220 >= window.innerHeight || y <= 0) dy = -dy;
+            x += dx;
+            y += dy;
+            newWin.style.left = x + 'px';
+            newWin.style.top = y + 'px';
+            requestAnimationFrame(bounce);
+        }
+        bounce();
+    }
+
+    function checkRiddle() {
+        const userAns = btoa(document.getElementById('riddle-answer').value.toLowerCase().trim());
+        if (userAns === vault[current].a) {
+            current++;
+            nextLayer();
+        } else {
+            document.getElementById('broken-screen').style.display = 'block';
+        }
+    }
+</script>
+</body>
+</html>
